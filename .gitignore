@@ -1,0 +1,52 @@
+# Environment variables and secrets
+.env
+.env.local
+.env.production
+
+# Database
+server/database.db
+server/database.db-journal
+*.db
+*.db-journal
+
+# Logs
+*.log
+
+# Node modules
+node_modules/
+
+# Build outputs
+client/dist/
+client/build/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Package managers
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

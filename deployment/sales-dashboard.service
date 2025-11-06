@@ -1,0 +1,18 @@
+[Unit]
+Description=Sales Dashboard Node.js App
+After=network.target
+
+[Service]
+Type=simple
+# Edit the following to the proper user and path
+User=ubuntu
+Group=ubuntu
+Environment=NODE_ENV=production
+WorkingDirectory=/home/ubuntu/sales-dashboard
+# Run node directly (alternative to PM2). Use this only if you want systemd to manage the node process.
+ExecStart=/usr/bin/node server/server.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
