@@ -84,23 +84,23 @@ export default function CustomersView(){
           <form onSubmit={addCustomer}>
             <div style={{display:'flex',flexDirection:'column',gap:16,marginBottom:16}}>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Name *</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Name *</label>
                 <input placeholder="Name" value={name} onChange={e=>setName(e.target.value)} required style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Phone</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Phone</label>
                 <input placeholder="Phone" value={phone} onChange={e=>setPhone(e.target.value)} style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Email</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Email</label>
                 <input placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} style={{width:'100%'}} />
               </div>
             </div>
             <div style={{display:'flex',gap:12,justifyContent:'flex-end'}}>
-              <button type="button" onClick={() => setShowAddModal(false)} style={{background:'#94a3b8'}}>
+              <button type="button" onClick={() => setShowAddModal(false)} style={{background:'var(--text-muted)'}}>
                 Cancel
               </button>
-              <button type="submit" style={{background:'#10b981'}}>
+              <button type="submit" style={{background:'var(--success)'}}>
                 Add Customer
               </button>
             </div>

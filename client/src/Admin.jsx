@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import UsersView from './components/admin/UsersView'
 import InventoryView from './components/admin/InventoryView'
@@ -7,6 +7,29 @@ import LogsView from './components/admin/LogsView'
 import SalesView from './components/admin/SalesView'
 import FinancesView from './components/admin/FinancesView'
 import { useAuth } from './auth'
+
+function ThemeToggle(){
+  const [theme, setTheme] = useState(() => {
+    try{ return localStorage.getItem('theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') }
+    catch(e){ return 'light' }
+  })
+
+  useEffect(()=>{
+    try{ localStorage.setItem('theme', theme) }catch(e){}
+    document.body.classList.toggle('dark', theme === 'dark')
+  },[theme])
+
+  return (
+    <button 
+      className="btn" 
+      onClick={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')} 
+      title="Toggle theme"
+      style={{background:'var(--hover-bg)',color:'var(--text-primary)',border:'2px solid var(--border)'}}
+    >
+      {theme === 'dark' ? <i className='bx bx-sun' style={{fontSize:18}}></i> : <i className='bx bx-moon' style={{fontSize:18}}></i>}
+    </button>
+  )
+}
 
 export default function Admin(){
   const { user, logout } = useAuth()
@@ -21,22 +44,24 @@ export default function Admin(){
         display:'flex',
         justifyContent:'space-between',
         alignItems:'center',
-        padding:'20px 0',
-        marginBottom:24,
-        borderBottom:'2px solid #e5e7eb'
+        padding:'24px 0',
+        marginBottom:32,
+        borderBottom:'2px solid var(--border)'
       }}>
         <div>
-          <h1 style={{margin:0,fontSize:28,fontWeight:700,color:'#2563eb'}}>
-            New Elegance Men's Wear
-          </h1>
-          <p style={{margin:'4px 0 0 0',color:'#64748b',fontSize:14}}>
-            Welcome back, <strong>{user ? user.name : '...'}</strong>
+          <h1 className="page-title">New Elegance Men's Wear</h1>
+          <p className="muted" style={{marginTop:8,marginBottom:0,fontSize:15}}>
+            Welcome back, <strong style={{color:'var(--text-primary)'}}>{user ? user.name : '...'}</strong>
           </p>
         </div>
-        <button onClick={logout} style={{background:'#ef4444',display:'flex',alignItems:'center',gap:8}}>
-          <i className='bx bx-log-out'></i>
-          Logout
-        </button>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          {/* Theme toggle */}
+          <ThemeToggle />
+          <button onClick={logout} className="btn" style={{background:'var(--danger)'}}>
+            <i className='bx bx-log-out'></i>
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
       
       <div style={{marginBottom:24}}>

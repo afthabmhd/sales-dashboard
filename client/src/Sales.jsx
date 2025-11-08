@@ -130,22 +130,22 @@ export default function Sales(){
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f9fafb', width: '100%' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', width: '100%' }}>
       {/* Header */}
-      <div style={{ background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', position: 'sticky', top: 0, zIndex: 10, width: '100%' }}>
+      <div style={{ background: 'var(--card-bg)', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', position: 'sticky', top: 0, zIndex: 10, width: '100%', borderBottom: '1px solid var(--border)' }}>
         <div style={{ maxWidth: 1400, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px' }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: '#2563eb', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <i className='bx bx-store-alt'></i>
               {companyName}
             </h1>
-            <p style={{ margin: '4px 0 0 0', fontSize: 14, color: '#6b7280' }}>
-              Sales Rep: <strong>{auth.user?.name || 'Unknown'}</strong>
+            <p style={{ margin: '4px 0 0 0', fontSize: 14, color: 'var(--text-secondary)' }}>
+              Sales Rep: <strong style={{ color: 'var(--text-primary)' }}>{auth.user?.name || 'Unknown'}</strong>
             </p>
           </div>
           <button 
             onClick={() => auth.logout()}
-            style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#ef4444' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--danger)' }}
           >
             <i className='bx bx-log-out'></i>
             Logout
@@ -157,7 +157,7 @@ export default function Sales(){
         {/* Search Bar - Primary Focus */}
         <div className="card" style={{ marginBottom: 24, padding: 20 }}>
           <div style={{ position: 'relative' }}>
-            <i className='bx bx-search' style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', fontSize: 24, color: '#9ca3af' }}></i>
+            <i className='bx bx-search' style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', fontSize: 24, color: 'var(--text-muted)' }}></i>
             <input
               type="text"
               placeholder="Search products by SKU, name, or category..."
@@ -168,8 +168,10 @@ export default function Sales(){
                 paddingLeft: 52, 
                 fontSize: 18, 
                 height: 56,
-                border: '2px solid #e5e7eb',
-                borderRadius: 12
+                border: '2px solid var(--border)',
+                borderRadius: 12,
+                background: 'var(--input-bg)',
+                color: 'var(--text-primary)'
               }}
               autoFocus
             />
@@ -181,8 +183,8 @@ export default function Sales(){
                   right: 12, 
                   top: '50%', 
                   transform: 'translateY(-50%)',
-                  background: '#f3f4f6',
-                  color: '#6b7280',
+                  background: 'var(--hover-bg)',
+                  color: 'var(--text-secondary)',
                   padding: '8px 12px'
                 }}
               >
@@ -195,15 +197,15 @@ export default function Sales(){
           {showSearchResults && (
             <div style={{ 
               marginTop: 12, 
-              background: '#fff', 
-              border: '2px solid #e5e7eb', 
+              background: 'var(--card-bg)', 
+              border: '2px solid var(--border)', 
               borderRadius: 12, 
               maxHeight: 400, 
               overflowY: 'auto',
               boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
             }}>
               {searchResults.length === 0 && (
-                <div style={{ padding: 24, textAlign: 'center', color: '#6b7280' }}>
+                <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)' }}>
                   <i className='bx bx-search-alt' style={{ fontSize: 32 }}></i>
                   <div style={{ marginTop: 8 }}>No products found</div>
                 </div>
@@ -214,20 +216,20 @@ export default function Sales(){
                   onClick={() => addToCart(item, 1)}
                   style={{
                     padding: '16px 20px',
-                    borderBottom: '1px solid #f3f4f6',
+                    borderBottom: '1px solid var(--border)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     cursor: 'pointer',
                     transition: 'background 0.2s'
                   }}
-                  onMouseEnter={e => e.currentTarget.style.background = '#f9fafb'}
-                  onMouseLeave={e => e.currentTarget.style.background = '#fff'}
+                  onMouseEnter={e => e.currentTarget.style.background = 'var(--hover-bg)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'var(--card-bg)'}
                 >
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>{item.ItemName}</div>
-                    <div style={{ fontSize: 13, color: '#6b7280' }}>
-                      <span style={{ fontFamily: 'monospace', background: '#f3f4f6', padding: '2px 8px', borderRadius: 4, marginRight: 8 }}>
+                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4, color: 'var(--text-primary)' }}>{item.ItemName}</div>
+                    <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                      <span style={{ fontFamily: 'monospace', background: 'var(--hover-bg)', padding: '2px 8px', borderRadius: 4, marginRight: 8 }}>
                         {item.SKU}
                       </span>
                       {item.Category}
@@ -235,10 +237,10 @@ export default function Sales(){
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: 18, fontWeight: 700, color: '#2563eb' }}>
-                        ${item.Price.toFixed(2)}
+                      <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--primary)' }}>
+                        ﷼{item.Price.toFixed(2)}
                       </div>
-                      <div style={{ fontSize: 12, color: item.Count > 10 ? '#16a34a' : item.Count > 0 ? '#f59e0b' : '#ef4444' }}>
+                      <div style={{ fontSize: 12, color: item.Count > 10 ? 'var(--success)' : item.Count > 0 ? 'var(--warning)' : 'var(--danger)' }}>
                         Stock: {item.Count}
                       </div>
                     </div>
@@ -247,7 +249,7 @@ export default function Sales(){
                       disabled={item.Count <= 0}
                       style={{
                         padding: '8px 16px',
-                        background: item.Count > 0 ? '#16a34a' : '#9ca3af',
+                        background: item.Count > 0 ? 'var(--success)' : 'var(--text-muted)',
                         cursor: item.Count > 0 ? 'pointer' : 'not-allowed'
                       }}
                     >
@@ -262,7 +264,7 @@ export default function Sales(){
 
         {/* Shopping Cart */}
         <div className="card" style={{ padding: 0 }}>
-          <div style={{ padding: 20, background: '#2563eb', color: '#fff', borderRadius: '12px 12px 0 0' }}>
+          <div style={{ padding: 20, background: 'var(--primary)', color: '#fff', borderRadius: '12px 12px 0 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
                 <i className='bx bx-cart'></i> Shopping Cart
@@ -275,38 +277,38 @@ export default function Sales(){
 
           <div style={{ padding: 20, minHeight: 200 }}>
             {cart.length === 0 && (
-              <div style={{ textAlign: 'center', padding: 60, color: '#9ca3af' }}>
+              <div style={{ textAlign: 'center', padding: 60, color: 'var(--text-muted)' }}>
                 <i className='bx bx-cart-alt' style={{ fontSize: 64 }}></i>
                 <div style={{ marginTop: 12, fontSize: 18 }}>Cart is empty</div>
                 <div style={{ fontSize: 14, marginTop: 4 }}>Search and add items to get started</div>
               </div>
             )}
             {cart.map(item => (
-              <div key={item.SKU} style={{ marginBottom: 16, paddingBottom: 16, borderBottom: '2px solid #f3f4f6' }}>
+              <div key={item.SKU} style={{ marginBottom: 16, paddingBottom: 16, borderBottom: '2px solid var(--border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: 12 }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4 }}>{item.ItemName}</div>
-                    <div style={{ fontSize: 13, color: '#6b7280' }}>
-                      <span style={{ fontFamily: 'monospace', background: '#f3f4f6', padding: '2px 8px', borderRadius: 4 }}>
+                    <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 4, color: 'var(--text-primary)' }}>{item.ItemName}</div>
+                    <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                      <span style={{ fontFamily: 'monospace', background: 'var(--hover-bg)', padding: '2px 8px', borderRadius: 4 }}>
                         {item.SKU}
                       </span>
                     </div>
-                    <div style={{ fontSize: 14, color: '#2563eb', marginTop: 4, fontWeight: 600 }}>
-                      ${item.price.toFixed(2)} each
+                    <div style={{ fontSize: 14, color: 'var(--primary)', marginTop: 4, fontWeight: 600 }}>
+                      ﷼{item.price.toFixed(2)} each
                     </div>
                   </div>
                   <button
                     onClick={() => removeFromCart(item.SKU)}
-                    style={{ background: '#fee2e2', color: '#991b1b', padding: '6px 10px', fontSize: 14 }}
+                    style={{ background: 'var(--stat-error-bg)', color: 'var(--danger)', padding: '6px 10px', fontSize: 14 }}
                   >
                     <i className='bx bx-trash'></i>
                   </button>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', border: '2px solid #e5e7eb', borderRadius: 8, background: '#f9fafb' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', border: '2px solid var(--border)', borderRadius: 8, background: 'var(--hover-bg)' }}>
                     <button
                       onClick={() => changeQty(item.SKU, item.quantity - 1)}
-                      style={{ padding: '8px 12px', background: 'transparent', border: 'none', borderRight: '2px solid #e5e7eb', color: '#6b7280' }}
+                      style={{ padding: '8px 12px', background: 'transparent', border: 'none', borderRight: '2px solid var(--border)', color: 'var(--text-secondary)' }}
                     >
                       <i className='bx bx-minus' style={{ fontSize: 18 }}></i>
                     </button>
@@ -315,17 +317,17 @@ export default function Sales(){
                       value={item.quantity}
                       onChange={e => changeQty(item.SKU, parseInt(e.target.value) || 1)}
                       min="1"
-                      style={{ width: 70, textAlign: 'center', border: 'none', background: 'transparent', padding: '8px', fontSize: 16, fontWeight: 600 }}
+                      style={{ width: 70, textAlign: 'center', border: 'none', background: 'transparent', padding: '8px', fontSize: 16, fontWeight: 600, color: 'var(--text-primary)' }}
                     />
                     <button
                       onClick={() => changeQty(item.SKU, item.quantity + 1)}
-                      style={{ padding: '8px 12px', background: 'transparent', border: 'none', borderLeft: '2px solid #e5e7eb', color: '#6b7280' }}
+                      style={{ padding: '8px 12px', background: 'transparent', border: 'none', borderLeft: '2px solid var(--border)', color: 'var(--text-secondary)' }}
                     >
                       <i className='bx bx-plus' style={{ fontSize: 18 }}></i>
                     </button>
                   </div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: '#2563eb' }}>
-                    ${(item.price * item.quantity).toFixed(2)}
+                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--primary)' }}>
+                    ﷼{(item.price * item.quantity).toFixed(2)}
                   </div>
                 </div>
               </div>
@@ -334,16 +336,16 @@ export default function Sales(){
 
           {cart.length > 0 && (
             <>
-              <div style={{ padding: 20, background: '#f9fafb', borderTop: '2px solid #e5e7eb' }}>
+              <div style={{ padding: 20, background: 'var(--hover-bg)', borderTop: '2px solid var(--border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                  <span style={{ fontSize: 20, fontWeight: 600 }}>Subtotal:</span>
-                  <span style={{ fontSize: 28, fontWeight: 700, color: '#2563eb' }}>${cartTotal.toFixed(2)}</span>
+                  <span style={{ fontSize: 20, fontWeight: 600, color: 'var(--text-primary)' }}>Subtotal:</span>
+                  <span style={{ fontSize: 28, fontWeight: 700, color: 'var(--primary)' }}>﷼{cartTotal.toFixed(2)}</span>
                 </div>
                 <button
                   onClick={() => setShowCheckout(true)}
                   style={{
                     width: '100%',
-                    background: '#16a34a',
+                    background: 'var(--success)',
                     fontSize: 18,
                     fontWeight: 700,
                     padding: '16px 24px',

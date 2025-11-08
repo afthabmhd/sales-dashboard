@@ -11,7 +11,7 @@ export default function BarChart({ data = [], xKey = 'name', bars = [{ dataKey: 
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey={xKey} />
           <YAxis />
-          <Tooltip formatter={(value) => `$${value.toFixed(2)}`} />
+          <Tooltip formatter={(value) => `﷼${value.toFixed(2)}`} />
           <Legend />
           {bars.map((bar, idx) => (
             <Bar key={idx} dataKey={bar.dataKey} fill={bar.color} />

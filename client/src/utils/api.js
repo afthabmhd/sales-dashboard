@@ -46,8 +46,22 @@ export async function getLogs(token, params = {}){
 }
 
 export async function getSales(token){
+  // Return array of sales for backward compatibility with callers that expect an array
   const res = await request('/sales', { headers: { Authorization: `Bearer ${token}` } })
   return Array.isArray(res?.data) ? res.data : []
+}
+
+export async function getSalesWithParams(token, params = {}){
+  // Filter out undefined values to prevent "undefined" string in query params
+  const cleanParams = Object.entries(params).reduce((acc, [key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      acc[key] = value;
+    }
+    return acc;
+  }, {});
+  const qs = new URLSearchParams(cleanParams).toString();
+  const res = await request('/sales' + (qs ? '?' + qs : ''), { headers: { Authorization: `Bearer ${token}` } })
+  return res
 }
 
 export async function getFinances(token){

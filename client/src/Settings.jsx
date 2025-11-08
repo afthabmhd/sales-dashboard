@@ -161,7 +161,7 @@ function Settings() {
 
   return (
     <div style={{ padding: '20px', maxWidth: '800px', margin: '0 auto' }}>
-      <h1 style={{ marginBottom: '24px', fontSize: '28px', fontWeight: '700', color: '#1e293b' }}>Settings</h1>
+      <h1 className="page-title">Settings</h1>
 
       {message && (
         <div className={`alert ${messageType === 'success' ? 'alert-success' : 'alert-error'}`} style={{
@@ -178,7 +178,7 @@ function Settings() {
 
       {/* Company Name Settings */}
       <div className="card" style={{ marginBottom: '24px', padding: '24px' }}>
-        <h2 style={{ marginTop: 0, marginBottom: '20px', fontSize: '20px', fontWeight: '600', color: '#1e293b' }}>Company Settings</h2>
+        <h2 className="section-title">Company Settings</h2>
         <form onSubmit={handleUpdateCompanyName}>
           <div className="form-group" style={{ marginBottom: '20px' }}>
             <label htmlFor="companyName" style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
@@ -226,7 +226,7 @@ function Settings() {
 
       {/* Admin Credentials */}
       <div className="card" style={{ padding: '24px' }}>
-        <h2 style={{ marginTop: 0, marginBottom: '20px', fontSize: '20px', fontWeight: '600', color: '#1e293b' }}>Admin Credentials</h2>
+        <h2 className="section-title">Admin Credentials</h2>
         <form onSubmit={handleChangeCredentials}>
           <div className="form-group" style={{ marginBottom: '20px' }}>
             <label htmlFor="currentPassword" style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>

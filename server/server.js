@@ -1,5 +1,5 @@
 // Minimal Express server with basic API endpoints
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 
 const express = require('express');
 const path = require('path');
@@ -225,12 +225,43 @@ app.post('/api/purchase-stock', auth.requireAuth, auth.requireAdmin, async (req,
 
 // GET /api/sales (Auth required) - get all sales records
 app.get('/api/sales', auth.requireAuth, async (req, res) => {
+  console.log('📊 GET /api/sales called with query:', req.query);
   const database = db.openDb();
   try {
-    const rows = await db.allSql(database, 'SELECT * FROM Sales ORDER BY Timestamp DESC LIMIT 500');
-    return res.json({ success: true, data: rows });
+    // Query params: q, limit, offset, sort
+    const q = req.query.q ? req.query.q.trim() : '';
+    const limit = Math.min(parseInt(req.query.limit, 10) || 200, 1000); // cap limit
+    const offset = parseInt(req.query.offset, 10) || 0;
+    const sortRaw = req.query.sort || 'Timestamp:desc';
+
+    // Allow only safe sort columns and directions
+    const allowedSortCols = ['Timestamp', 'FinalPrice', 'Price', 'ItemName', 'Category', 'SalesRepName', 'Id'];
+    let [sortCol, sortDir] = sortRaw.split(':');
+    if (!allowedSortCols.includes(sortCol)) sortCol = 'Timestamp';
+    sortDir = (sortDir && sortDir.toLowerCase() === 'asc') ? 'ASC' : 'DESC';
+
+    const where = [];
+    const params = [];
+
+    if (q) {
+      const like = `%${q}%`;
+      where.push('CAST(Id AS TEXT) LIKE ?');
+      params.push(like);
+    }
+
+    const whereSql = where.length ? (' WHERE ' + where.join(' AND ')) : '';
+
+    // Get total count for pagination
+    const countRow = await db.getSql(database, 'SELECT COUNT(*) as total FROM Sales' + whereSql, params);
+    const total = countRow ? (countRow.total || 0) : 0;
+
+    const sql = `SELECT * FROM Sales ${whereSql} ORDER BY ${sortCol} ${sortDir} LIMIT ? OFFSET ?`;
+    const rows = await db.allSql(database, sql, [...params, limit, offset]);
+
+    console.log(`📊 Returning ${rows.length} sales out of ${total} total`);
+    return res.json({ success: true, data: rows, total, limit, offset });
   } catch (e) {
-    console.error(e);
+    console.error('Failed to fetch sales:', e);
     return res.status(500).json({ success: false, message: 'Failed to fetch sales' });
   } finally {
     database.close();
@@ -259,7 +290,7 @@ app.post('/api/sales', auth.requireAuth, async (req, res) => {
           if (body.customerId && totalPointsApplied > 0) {
             const customer = await db.getSql(database, 'SELECT * FROM LoyaltyCustomers WHERE CustId = ?', [body.customerId]);
             if (!customer) throw new Error('Customer not found');
-            if (customer.Points < totalPointsApplied) throw new Error('Insufficient loyalty points');
+            if (customer.LoyaltyPoints < totalPointsApplied) throw new Error('Insufficient loyalty points');
           }
           
           // Process each item
@@ -312,7 +343,7 @@ app.post('/api/sales', auth.requireAuth, async (req, res) => {
             // Deduct used points
             if (totalPointsApplied > 0) {
               await db.runSql(database,
-                'UPDATE LoyaltyCustomers SET Points = Points - ? WHERE CustId = ?',
+                'UPDATE LoyaltyCustomers SET LoyaltyPoints = LoyaltyPoints - ? WHERE CustId = ?',
                 [totalPointsApplied, body.customerId]
               );
             }
@@ -321,7 +352,7 @@ app.post('/api/sales', auth.requireAuth, async (req, res) => {
             const pointsEarned = Math.floor(finalTotal);
             if (pointsEarned > 0) {
               await db.runSql(database,
-                'UPDATE LoyaltyCustomers SET Points = Points + ? WHERE CustId = ?',
+                'UPDATE LoyaltyCustomers SET LoyaltyPoints = LoyaltyPoints + ? WHERE CustId = ?',
                 [pointsEarned, body.customerId]
               );
             }

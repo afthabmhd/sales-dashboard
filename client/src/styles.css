@@ -1,33 +1,84 @@
 /* Modern Professional Styles */
 :root{
   /* Clean Professional Color Scheme */
-  --primary:#2563eb;
-  --primary-dark:#1e40af;
-  --primary-light:#3b82f6;
+  --primary:#6366f1;
+  --primary-dark:#4f46e5;
+  --primary-light:#818cf8;
   --secondary:#8b5cf6;
-  --success:#10b981;
-  --warning:#f59e0b;
-  --danger:#ef4444;
+  --success:#059669;
+  --warning:#d97706;
+  --danger:#dc2626;
   --bg:#f8fafc;
   --card-bg:#ffffff;
-  --text-primary:#1e293b;
-  --text-secondary:#64748b;
+  --text-primary:#0f172a;
+  --text-secondary:#475569;
+  --text-muted:#94a3b8;
   --border:#e2e8f0;
-  --shadow:0 1px 3px 0 rgba(0,0,0,0.1),0 1px 2px -1px rgba(0,0,0,0.1);
+  --input-border:#cbd5e1;
+  --hover-bg:#f1f5f9;
+  --shadow:0 1px 3px 0 rgba(0,0,0,0.08),0 1px 2px -1px rgba(0,0,0,0.06);
   --shadow-md:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -2px rgba(0,0,0,0.1);
-  --shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1);
-  --shadow-xl:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,0.12),0 4px 6px -4px rgba(0,0,0,0.1);
+  --shadow-xl:0 20px 25px -5px rgba(0,0,0,0.15),0 8px 10px -6px rgba(0,0,0,0.12);
+  /* Typography & UI tokens */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --page-bg: #f8fafc;
+  --card-radius: 16px;
+  --btn-radius: 10px;
+  --input-radius: 10px;
+  --muted: #94a3b8;
+  --btn-bg: linear-gradient(135deg,var(--primary),var(--primary-dark));
+  --stat-success-bg: #f0fdf4;
+  --stat-success-text: #065f46;
+  --stat-info-bg: #eff6ff;
+  --stat-info-text: #1e40af;
+  --stat-warning-bg: #fef3c7;
+  --stat-warning-text: #92400e;
+  --stat-purple-bg: #faf5ff;
+  --stat-purple-text: #6b21a8;
+}
+
+/* Dark theme variables - applied when body.dark is present */
+body.dark{
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --input-border: #475569;
+  --hover-bg: #334155;
+  --primary: #818cf8;
+  --primary-dark: #6366f1;
+  --primary-light: #a5b4fc;
+  --shadow: 0 4px 12px rgba(0,0,0,0.5);
+  --shadow-md: 0 8px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 24px rgba(0,0,0,0.5);
+  --shadow-xl: 0 20px 32px rgba(0,0,0,0.6);
+  --nav-bg: rgba(30,41,59,0.9);
+  --stat-success-bg: #022c22;
+  --stat-success-text: #6ee7b7;
+  --stat-info-bg: #172554;
+  --stat-info-text: #93c5fd;
+  --stat-warning-bg: #451a03;
+  --stat-warning-text: #fcd34d;
+  --stat-purple-bg: #3b0764;
+  --stat-purple-text: #d8b4fe;
 }
 
 *{box-sizing:border-box}
 
 body{
-  font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  font-family:var(--font-sans);
+  font-size:15px;
   margin:0;
   padding:0;
   background:var(--bg);
   color:var(--text-primary);
   line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
 }
 
 /* Container with bottom nav spacing */
@@ -57,15 +108,15 @@ body{
 .card{
   background:var(--card-bg);
   padding:24px;
-  border-radius:12px;
+  border-radius:var(--card-radius);
   box-shadow:var(--shadow);
-  margin-bottom:16px;
+  margin-bottom:20px;
   transition:transform 0.2s,box-shadow 0.2s;
   border:1px solid var(--border);
 }
 
 .card:hover{
-  transform:translateY(-2px);
+  transform:translateY(-1px);
   box-shadow:var(--shadow-md);
 }
 
@@ -74,47 +125,55 @@ h1,h2,h3,h4,h5,h6{
   color:var(--text-primary);
   font-weight:700;
   margin-top:0;
+  line-height:1.2;
 }
 
-h2{
-  font-size:28px;
-  margin-bottom:8px;
-  color:var(--primary);
-}
-
-h3{font-size:20px;margin-bottom:12px}
+h1{font-size:28px;margin-bottom:12px}
+h2{font-size:22px;margin-bottom:16px}
+h3{font-size:18px;margin-bottom:12px}
+h4{font-size:16px;margin-bottom:10px}
 
 /* Inputs and Selects */
 input,select,textarea{
   padding:10px 14px;
-  border:2px solid var(--border);
-  border-radius:8px;
+  border:2px solid var(--input-border);
+  border-radius:var(--input-radius);
   font-size:14px;
   font-family:inherit;
-  transition:all 0.2s;
+  transition:all 0.2s ease;
   background:var(--card-bg);
   color:var(--text-primary);
+  line-height:1.4;
 }
 
 input:focus,select:focus,textarea:focus{
   outline:none;
   border-color:var(--primary);
-  box-shadow:0 0 0 3px rgba(37,99,235,0.1);
+  box-shadow:0 0 0 3px rgba(99,102,241,0.1);
+}
+
+input::placeholder,textarea::placeholder{
+  color:var(--text-muted);
 }
 
 /* Buttons */
 button{
-  padding:10px 20px;
+  padding:10px 18px;
   background:var(--primary);
   color:#fff;
   border:none;
-  border-radius:8px;
+  border-radius:var(--btn-radius);
   cursor:pointer;
   font-weight:600;
   font-size:14px;
-  transition:all 0.2s;
+  transition:all 0.2s ease;
   font-family:inherit;
   white-space:nowrap;
+  line-height:1.4;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
 }
 
 button:hover{
@@ -127,8 +186,55 @@ button:active{
   transform:translateY(0);
 }
 
+button:disabled{
+  opacity:0.5;
+  cursor:not-allowed;
+  transform:none;
+}
+
 button + button {
   margin-left:8px;
+}
+
+/* Enhanced button utilities */
+.btn{
+  padding:10px 18px;
+  border-radius:var(--btn-radius);
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  font-family:inherit;
+  font-size:14px;
+  transition:all 0.2s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  line-height:1.4;
+}
+
+.btn-primary{
+  background:var(--btn-bg);
+  color:#fff;
+}
+
+.btn-primary:hover{
+  transform:translateY(-1px);
+  box-shadow:var(--shadow-md);
+}
+
+.muted{ 
+  color: var(--text-muted); 
+  font-size:14px;
+}
+
+/* Page title used in header */
+.page-title{
+  margin:0;
+  font-size:26px;
+  font-weight:800;
+  color:var(--primary);
+  line-height:1.2;
 }
 
 /* Button groups */
@@ -145,10 +251,11 @@ button + button {
 /* Bottom Navigation Bar - Compact & Centered */
 .bottom-nav{
   position:fixed;
-  bottom:1.5rem;
+  /* use percentage so on small viewports the nav stays anchored to the visual bottom */
+  bottom:5%;
   left:50%;
   transform:translateX(-50%);
-  background:hsla(220, 32%, 16%, 0.85);
+  background:var(--nav-bg, hsla(220, 32%, 16%, 0.85));
   backdrop-filter:blur(16px);
   box-shadow:var(--shadow-xl);
   display:flex;
@@ -201,23 +308,29 @@ table{
   width:100%;
   border-collapse:separate;
   border-spacing:0;
-  font-size:14px;
+  font-size:15px;
 }
 
 thead{
-  background:var(--primary);
-  color:#fff;
+  background:var(--primary) !important;
+  color:#fff !important;
 }
 
 thead th{
   text-align:left;
   padding:14px 16px;
-  font-weight:600;
+  font-weight:700;
   border:none;
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:#fff !important;
+  background:var(--primary) !important;
+  position:relative;
 }
 
-thead tr th:first-child{border-radius:8px 0 0 0}
-thead tr th:last-child{border-radius:0 8px 0 0}
+thead tr th:first-child{border-radius:10px 0 0 0}
+thead tr th:last-child{border-radius:0 10px 0 0}
 
 tbody tr{
   background:var(--card-bg);
@@ -226,25 +339,40 @@ tbody tr{
 }
 
 tbody tr:hover{
-  background:#f1f5f9;
+  background:var(--hover-bg);
 }
 
 tbody td{
   padding:14px 16px;
+  font-size:15px;
+  color:var(--text-primary);
 }
 
-tbody tr:last-child td:first-child{border-radius:0 0 0 8px}
-tbody tr:last-child td:last-child{border-radius:0 0 8px 0}
+tbody tr:last-child{border-bottom:none}
+tbody tr:last-child td:first-child{border-radius:0 0 0 10px}
+tbody tr:last-child td:last-child{border-radius:0 0 10px 0}
+
+/* Ensure tables in scrollable containers work properly */
+.card table{
+  table-layout:auto;
+}
+
+.table-wrapper{
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  border-radius:12px;
+  background:var(--card-bg);
+}
 
 /* Stat Cards */
 .stat-card{
   background:var(--card-bg);
-  padding:20px;
-  border-radius:12px;
+  padding:24px;
+  border-radius:var(--card-radius);
   box-shadow:var(--shadow);
   border-left:4px solid var(--primary);
   transition:all 0.3s;
-  border:1px solid var(--border);
+  border:2px solid var(--border);
 }
 
 .stat-card:hover{
@@ -255,9 +383,9 @@ tbody tr:last-child td:last-child{border-radius:0 0 8px 0}
 /* Badges */
 .badge{
   display:inline-block;
-  padding:4px 12px;
+  padding:6px 14px;
   border-radius:20px;
-  font-size:12px;
+  font-size:13px;
   font-weight:600;
   background:var(--primary);
   color:#fff;
@@ -297,6 +425,66 @@ tbody tr:last-child td:last-child{border-radius:0 0 8px 0}
   box-shadow:var(--shadow-lg);
   z-index:2000;
   animation:slideIn 0.3s ease;
+}
+
+/* Universal Tab styles used by TabNav */
+.tab-nav{
+  display:inline-flex;
+  gap:4px;
+  align-items:center;
+  background:var(--hover-bg);
+  padding:4px;
+  border-radius:12px;
+  border:1px solid var(--border);
+}
+
+.tab-button{
+  padding:9px 18px;
+  border-radius:8px;
+  border:none;
+  background:transparent;
+  color:var(--text-secondary);
+  cursor:pointer;
+  font-weight:600;
+  font-size:14px;
+  transition:all 0.2s ease;
+  box-shadow:none;
+  white-space:nowrap;
+}
+
+.tab-button:hover{
+  background:var(--card-bg);
+  color:var(--text-primary);
+}
+
+.tab-button.active{
+  background:var(--card-bg);
+  color:var(--primary);
+  box-shadow:var(--shadow);
+}
+
+/* Dark/light transition */
+body{
+  transition:background 0.2s, color 0.2s;
+}
+
+/* Reduce visual weight of section headings inside the admin container so
+   the app title (in the main header) doesn't compete with each view's
+   internal heading. This keeps the page less cluttered. */
+.container h2{
+  margin:0 0 16px 0;
+  font-size:19px;
+  font-weight:700;
+  color:var(--text-primary);
+}
+
+/* Optional utility class for views that want a slightly larger section title */
+.section-title{
+  font-size:20px;
+  font-weight:700;
+  color:var(--text-primary);
+  margin:0 0 20px 0;
+  line-height:1.2;
 }
 
 @keyframes slideIn{
@@ -409,7 +597,8 @@ tbody tr:last-child td:last-child{border-radius:0 0 8px 0}
   h3{font-size:18px}
   
   .bottom-nav{
-    bottom:0.75rem;
+    /* slightly closer to bottom on smaller screens but using percent keeps consistent placement */
+    bottom:4%;
     padding:8px 16px;
     gap:2px;
     max-width:95vw;
@@ -513,7 +702,8 @@ tbody tr:last-child td:last-child{border-radius:0 0 8px 0}
   h3{font-size:16px}
   
   .bottom-nav{
-    bottom:0.5rem;
+    /* mobile very small screens - use percent so it remains visible but near bottom */
+    bottom:3%;
     padding:6px 12px;
     gap:0px;
   }

@@ -87,7 +87,9 @@ export default function FinancesView(){
     <div>
       <h2>Finances</h2>
       
-      <TabNav tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+      <div style={{marginBottom:20}}>
+        <TabNav tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+      </div>
 
       {activeTab === 'general' && (
         <div>
@@ -100,25 +102,25 @@ export default function FinancesView(){
                 <div className="card" style={{padding:16,background:'#f0fdf4'}}>
                   <h4 style={{margin:'0 0 8px 0',color:'#6b7280'}}>Revenue</h4>
                   <p style={{fontSize:28,fontWeight:'bold',margin:0,color:'#10b981'}}>
-                    ${summary.revenue.toFixed(2)}
+                    ﷼{summary.revenue.toFixed(2)}
                   </p>
                 </div>
                 <div className="card" style={{padding:16,background:'#fef3c7'}}>
                   <h4 style={{margin:'0 0 8px 0',color:'#6b7280'}}>Cost</h4>
                   <p style={{fontSize:28,fontWeight:'bold',margin:0,color:'#f59e0b'}}>
-                    ${summary.cost.toFixed(2)}
+                    ﷼{summary.cost.toFixed(2)}
                   </p>
                 </div>
                 <div className="card" style={{padding:16,background:'#fee2e2'}}>
                   <h4 style={{margin:'0 0 8px 0',color:'#6b7280'}}>Payment Pending</h4>
                   <p style={{fontSize:28,fontWeight:'bold',margin:0,color:'#ef4444'}}>
-                    ${summary.paymentPending.toFixed(2)}
+                    ﷼{summary.paymentPending.toFixed(2)}
                   </p>
                 </div>
                 <div className="card" style={{padding:16,background: summary.cashFlow >= 0 ? '#f0fdf4' : '#fee2e2'}}>
                   <h4 style={{margin:'0 0 8px 0',color:'#6b7280'}}>Net Cash Flow</h4>
                   <p style={{fontSize:28,fontWeight:'bold',margin:0,color: summary.cashFlow >= 0 ? '#10b981' : '#ef4444'}}>
-                    ${summary.cashFlow.toFixed(2)}
+                    ﷼{summary.cashFlow.toFixed(2)}
                   </p>
                 </div>
               </div>
@@ -136,41 +138,42 @@ export default function FinancesView(){
               </div>
 
               <h3>Payments Due</h3>
-              <div className="card" style={{padding:16,marginBottom:16}}>
-                {pending.length === 0 ? (
-                  <div style={{textAlign:'center',padding:24,color:'#10b981'}}>
+              <DataTable 
+                columns={[
+                  { key: 'purchaseId', label: 'Purchase ID' },
+                  { key: 'supplierName', label: 'Supplier' },
+                  { key: 'amountPending', label: 'Amount Pending', render: (v) => `﷼${v.toFixed(2)}` },
+                  { key: '__actions', label: 'Actions', render: (v, row) => (
+                    <div style={{display:'flex',gap:8,alignItems:'center'}}>
+                      <input 
+                        placeholder="Amount" 
+                        value={selectedPurchase === row.purchaseId ? paymentAmount : ''} 
+                        onChange={e=>{ setSelectedPurchase(row.purchaseId); setPaymentAmount(e.target.value) }} 
+                        style={{width:120}} 
+                        type="number"
+                        step="0.01"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                      <button 
+                        onClick={(e)=>{ e.stopPropagation(); handlePayment(row.purchaseId, paymentAmount) }}
+                        style={{background:'var(--success)',whiteSpace:'nowrap'}}
+                      >
+                        Record Payment
+                      </button>
+                    </div>
+                  )}
+                ]}
+                data={pending}
+                loading={loading}
+                emptyMessage={
+                  <div style={{textAlign:'center',padding:24,color:'var(--success)'}}>
                     <i className='bx bx-check-circle' style={{fontSize:48,marginBottom:8}}></i>
-                    <p style={{fontSize:18,fontWeight:600,margin:0}}>No pending payments!</p>
-                    <p style={{color:'#6b7280',marginTop:4}}>All expenses are fully paid</p>
+                    <div style={{fontSize:18,fontWeight:600,marginBottom:4}}>No pending payments!</div>
+                    <div style={{color:'var(--text-secondary)'}}>All expenses are fully paid</div>
                   </div>
-                ) : (
-                  <ul style={{listStyle:'none',padding:0}}>
-                    {pending.map(p => (
-                      <li key={p.purchaseId} style={{marginBottom:16,padding:12,background:'#fef3c7',borderRadius:4}}>
-                        <div style={{marginBottom:8}}>
-                          <strong>Purchase #{p.purchaseId}</strong> — {p.supplierName}
-                        </div>
-                        <div style={{color:'#6b7280',marginBottom:8}}>
-                          Amount Pending: <strong style={{color:'#ef4444'}}>${p.amountPending.toFixed(2)}</strong>
-                        </div>
-                        <div style={{display:'flex',gap:8,alignItems:'center'}}>
-                          <input 
-                            placeholder="Amount to pay" 
-                            value={selectedPurchase === p.purchaseId ? paymentAmount : ''} 
-                            onChange={e=>{ setSelectedPurchase(p.purchaseId); setPaymentAmount(e.target.value) }} 
-                            style={{width:150}} 
-                            type="number"
-                            step="0.01"
-                          />
-                          <button onClick={()=>handlePayment(p.purchaseId, paymentAmount)}>
-                            Record Payment
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+                }
+                maxHeight="400px"
+              />
             </>
           )}
         </div>
@@ -178,7 +181,7 @@ export default function FinancesView(){
 
       {activeTab === 'expenses' && (
         <div>
-          <h3>All Expenses</h3>
+          <h3 style={{marginBottom:16}}>All Expenses</h3>
           
           <div style={{marginBottom:16}}>
             <span style={{padding:'6px 12px',background:'#10b981',color:'white',borderRadius:4,marginRight:8}}>

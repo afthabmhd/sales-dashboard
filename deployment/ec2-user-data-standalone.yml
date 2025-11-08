@@ -1,0 +1,87 @@
+#cloud-config
+# EC2 User Data (cloud-init) for Sales Dashboard
+# Paste this entire file into the EC2 "User data" field when launching an instance (Ubuntu 22.04 LTS recommended).
+# Edit the REPO_URL and BRANCH variables below if needed before uploading.
+
+## --- SSH key injection ---
+ssh_authorized_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMrqe78g3BEmQkyQ9YYt+C5ckomlW7ETvqVJgntvEINs lmnya@N2O
+
+# Create or ensure the ubuntu user has sudo without password (Ubuntu AMIs already have this user)
+users:
+  - default
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMrqe78g3BEmQkyQ9YYt+C5ckomlW7ETvqVJgntvEINs lmnya@N2O
+
+# Install system packages
+packages:
+  - git
+  - curl
+  - build-essential
+  - nginx
+  - ca-certificates
+  - openssl
+
+# Write files if needed (none for now)
+
+# Final commands to run at first boot
+runcmd:
+  # Configuration - change these if you edit the file directly before upload
+  - [ bash, -lc, 'REPO_URL="https://github.com/afthabmhd/sales-dashboard.git"' ]
+  - [ bash, -lc, 'BRANCH="main"' ]
+  - [ bash, -lc, 'APP_USER="ubuntu"' ]
+  - [ bash, -lc, 'APP_HOME="/home/$APP_USER"' ]
+  - [ bash, -lc, 'APP_DIR="$APP_HOME/sales-dashboard"' ]
+  - [ bash, -lc, 'NODE_SETUP_VERSION=20' ]
+  - [ bash, -lc, 'SEED_ON_FIRST_BOOT=true' ]
+
+  # Update apt and install Node.js via NodeSource
+  - [ bash, -lc, 'set -eux; apt-get update -y' ]
+  - [ bash, -lc, 'curl -fsSL https://deb.nodesource.com/setup_${NODE_SETUP_VERSION}.x | bash -' ]
+  - [ bash, -lc, 'apt-get install -y nodejs' ]
+
+  # Install PM2 globally
+  - [ bash, -lc, 'npm install -g pm2@6.0.0 --unsafe-perm' ]
+
+  # Prepare application directory and clone repo as the app user (idempotent)
+  - [ bash, -lc, 'mkdir -p "$APP_DIR"; chown -R "$APP_USER":"$APP_USER" "$APP_DIR"' ]
+  - [ bash, -lc, 'if [ ! -d "$APP_DIR/.git" ]; then sudo -u "$APP_USER" -H git clone --branch "$BRANCH" "$REPO_URL" "$APP_DIR"; else sudo -u "$APP_USER" -H bash -lc "cd \"$APP_DIR\" && git fetch --all && git reset --hard origin/$BRANCH"; fi' ]
+
+  # Install server dependencies (production) as app user
+  - [ bash, -lc, 'sudo -u "$APP_USER" -H bash -lc "cd \"$APP_DIR\" && npm ci --omit=dev || npm install --production"' ]
+
+  # Build client (client needs dev deps)
+  - [ bash, -lc, 'if [ -d "$APP_DIR/client" ]; then echo "Building client..."; sudo -u "$APP_USER" -H bash -lc "cd \"$APP_DIR/client\" && npm ci && npm run build"; else echo "No client directory found; skipping client build"; fi' ]
+
+  # Create .env from example if not present and generate JWT_SECRET
+  - [ bash, -lc, 'ENV_FILE="$APP_DIR/.env"; EXAMPLE_ENV="$APP_DIR/deployment/.env.example"; if [ ! -f "$ENV_FILE" ]; then if [ -f "$EXAMPLE_ENV" ]; then cp "$EXAMPLE_ENV" "$ENV_FILE"; else cat > "$ENV_FILE" <<"DOTENV"\nNODE_ENV=production\nPORT=3000\nALLOWED_ORIGINS=*\nJWT_SECRET=\nADMIN_DEFAULT_PASSWORD=\nDOTENV; fi; fi; if ! grep -q "^JWT_SECRET=" "$ENV_FILE" || [ "$(grep "^JWT_SECRET=" "$ENV_FILE" | cut -d'=' -f2-)" = "" ]; then SECRET=$(openssl rand -base64 48 | tr -d "\n"); sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$SECRET|" "$ENV_FILE" || echo "JWT_SECRET=$SECRET" >> "$ENV_FILE"; fi; chown $APP_USER:$APP_USER "$ENV_FILE"; chmod 600 "$ENV_FILE"' ]
+
+  # Ensure correct ownership
+  - [ bash, -lc, 'chown -R "$APP_USER":"$APP_USER" "$APP_DIR"' ]
+  - [ bash, -lc, 'chmod -R u+rw "$APP_DIR"' ]
+
+  # Start app with PM2 as the app user
+  - [ bash, -lc, 'sudo -u "$APP_USER" -H bash -lc "cd \"$APP_DIR\" && pm2 stop sales-dashboard || true && pm2 delete sales-dashboard || true"' ]
+  - [ bash, -lc, 'sudo -u "$APP_USER" -H bash -lc "cd \"$APP_DIR\" && pm2 start server/server.js --name sales-dashboard --update-env --env production"' ]
+
+  # Save PM2 and configure startup
+  - [ bash, -lc, 'sudo -u "$APP_USER" -H pm2 save || true' ]
+  - [ bash, -lc, 'PM2_STARTUP_CMD=$(sudo -u "$APP_USER" -H bash -lc "pm2 startup systemd -u $APP_USER --hp $APP_HOME" | sed -n "s/.*\(sudo .*\)/\1/p" || true); if [ -n "$PM2_STARTUP_CMD" ]; then eval "$PM2_STARTUP_CMD"; fi' ]
+
+  # Configure nginx reverse proxy
+  - [ bash, -lc, 'NGX_SITE=/etc/nginx/sites-available/sales-dashboard; cat > "$NGX_SITE" <<"NGINX"\nserver {\n  listen 80;\n  server_name _;\n  client_max_body_size 20M;\n\n  location / {\n    proxy_pass http://127.0.0.1:3000;\n    proxy_http_version 1.1;\n    proxy_set_header Upgrade $http_upgrade;\n    proxy_set_header Connection "upgrade";\n    proxy_set_header Host $host;\n    proxy_cache_bypass $http_upgrade;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n  }\n\n  location /health {\n    proxy_pass http://127.0.0.1:3000/health;\n  }\n}\nNGINX; ln -sf "$NGX_SITE" /etc/nginx/sites-enabled/sales-dashboard; nginx -t && systemctl reload nginx || true' ]
+
+  # Optionally seed DB
+  - [ bash, -lc, 'if [ "$SEED_ON_FIRST_BOOT" = "true" ]; then echo "Seeding database..."; sudo -u "$APP_USER" -H bash -lc "cd \"$APP_DIR\" && NODE_ENV=production node server/seed-data.js || true"; fi' ]
+
+  # Final ownership and permissions
+  - [ bash, -lc, 'chown -R "$APP_USER":"$APP_USER" "$APP_DIR"' ]
+
+  # Print summary (cloud-init output will capture this)
+  - [ bash, -lc, 'echo "Bootstrap complete. Check pm2 status and nginx."' ]
+
+# End of cloud-config

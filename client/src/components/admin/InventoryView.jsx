@@ -10,9 +10,11 @@ import { useToast } from '../../ToastContext'
 export default function InventoryView(){
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
   const [editing, setEditing] = useState(null)
   const [activeTab, setActiveTab] = useState('general')
   const [showAddModal, setShowAddModal] = useState(false)
+  const [supplierIsNew, setSupplierIsNew] = useState(false)
   const [migrateModal, setMigrateModal] = useState(null)
   const [migrateQty, setMigrateQty] = useState('')
 
@@ -27,7 +29,17 @@ export default function InventoryView(){
     setLoading(true)
     try{
       const res = await getInventory(auth.token)
-      if (res) setItems(res)
+      if (res) {
+        // Normalize numeric fields to ensure correct filtering/threshold comparisons
+        const normalized = res.map(r => ({
+          ...r,
+          Count: typeof r.Count === 'number' ? r.Count : parseInt(r.Count, 10) || 0,
+          Price: typeof r.Price === 'number' ? r.Price : parseFloat(r.Price) || 0,
+          Cost: typeof r.Cost === 'number' ? r.Cost : parseFloat(r.Cost) || 0,
+          AmountPaid: typeof r.AmountPaid === 'number' ? r.AmountPaid : parseFloat(r.AmountPaid) || 0
+        }))
+        setItems(normalized)
+      }
     }catch(err){
       console.error('Failed to load inventory', err)
       toast.showError('Failed to load inventory')
@@ -43,7 +55,9 @@ export default function InventoryView(){
       ItemName: f.itemname.value.trim(),
       Count: parseInt(f.count.value,10) || 0,
       Location: f.location.value,
-      SupplierName: f.supplier.value.trim() || 'Unknown',
+      SupplierName: (f.supplierSelect && f.supplierSelect.value === '__new__')
+        ? (f.supplierNew && f.supplierNew.value.trim()) || 'Unknown'
+        : (f.supplierSelect && f.supplierSelect.value) || 'Unknown',
       Cost: parseFloat(f.cost.value) || 0,
       AmountPaid: parseFloat(f.amountPaid.value) || 0,
       Price: parseFloat(f.price.value) || 0
@@ -54,6 +68,7 @@ export default function InventoryView(){
         await loadInventory()
         f.reset()
         setShowAddModal(false)
+        setSupplierIsNew(false)
         toast.showSuccess('Stock added')
       }
     }catch(err){
@@ -130,9 +145,24 @@ export default function InventoryView(){
   }
 
   const lowStockThreshold = 10
-  const lowStockItems = items.filter(i => i.Count < lowStockThreshold)
+  const lowStockItems = items.filter(i => (Number(i.Count) || 0) < lowStockThreshold)
   const storeItems = items.filter(i => i.Location === 'Store')
   const warehouseItems = items.filter(i => i.Location === 'Warehouse')
+
+  // Search/filter helper
+  const filterBySearch = (arr) => {
+    const q = (searchTerm || '').trim().toLowerCase()
+    if (!q) return arr
+    return arr.filter(i => {
+      return (
+        (i.SKU || '').toString().toLowerCase().includes(q) ||
+        (i.ItemName || '').toString().toLowerCase().includes(q) ||
+        (i.Category || '').toString().toLowerCase().includes(q) ||
+        (i.SupplierName || '').toString().toLowerCase().includes(q) ||
+        (i.Location || '').toString().toLowerCase().includes(q)
+      )
+    })
+  }
 
   const tabs = [
     { id: 'general', label: 'General' },
@@ -151,31 +181,49 @@ export default function InventoryView(){
     { key: 'LastModified', label: 'Last Modified' },
   ]
 
+  // derive supplier list from loaded items (unique)
+  const suppliers = Array.from(new Set(items.map(i => (i.SupplierName || '').toString().trim()).filter(Boolean))).sort()
+
   return (
     <div>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,flexWrap:'wrap',gap:12}}>
-        <h2 style={{margin:0}}>Inventory Management</h2>
-        <button 
-          onClick={() => setShowAddModal(true)}
-          style={{display:'flex',alignItems:'center',gap:8,background:'#10b981'}}
-        >
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20,flexWrap:'wrap',gap:16}}>
+        <h2 className="section-title" style={{margin:0}}>Inventory Management</h2>
+        <button onClick={() => setShowAddModal(true)} className="btn btn-primary" style={{background:'var(--success)'}}>
           <i className='bx bx-plus'></i>
-          Add Stock
+          <span>Add Stock</span>
         </button>
       </div>
       
-      <TabNav tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+      <div style={{marginBottom:20}}>
+        <TabNav tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+      </div>
 
       {activeTab === 'general' && (
         <div>
-          <div className="card" style={{padding:16,marginBottom:16,background:'#fef3c7'}}>
-            <h3 style={{marginTop:0}}>⚠️ Low Stock Alert</h3>
+          <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:20,flexWrap:'wrap'}}>
+            <input
+              placeholder="Search by SKU, Item, Category, Supplier..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{flex:1,minWidth:200}}
+            />
+            <button onClick={() => loadInventory()} className="btn" style={{background:'#14b8a6'}}>
+              <i className='bx bx-refresh'></i>
+              Refresh
+            </button>
+          </div>
+
+          <div className="card" style={{padding:20,marginBottom:24,background:'var(--stat-warning-bg)',border:'2px solid var(--warning)'}}>
+            <h3 className="section-title" style={{color:'var(--stat-warning-text)',display:'flex',alignItems:'center',gap:8,margin:0,marginBottom:16}}>
+              <i className='bx bx-error' style={{fontSize:28}}></i>
+              Low Stock Alert
+            </h3>
             {lowStockItems.length === 0 ? (
-              <p>All items are well stocked!</p>
+              <p style={{margin:0,color:'var(--stat-warning-text)',fontSize:15}}>All items are well stocked!</p>
             ) : (
-              <ul>
+              <ul style={{margin:0,paddingLeft:24,color:'var(--stat-warning-text)'}}>
                 {lowStockItems.map(item => (
-                  <li key={`${item.SKU}-${item.Location}`}>
+                  <li key={`${item.SKU}-${item.Location}`} style={{marginBottom:8,fontSize:15}}>
                     <strong>{item.ItemName}</strong> (SKU: {item.SKU}) - {item.Count} units in {item.Location}
                   </li>
                 ))}
@@ -183,40 +231,66 @@ export default function InventoryView(){
             )}
           </div>
 
-          <h3>All Inventory Overview</h3>
+          <h3 className="section-title">All Inventory Overview</h3>
           <DataTable columns={[...columns, { key: '__actions', label: 'Actions', render: (v,row) => (
             <div className="button-group">
               <button onClick={()=>openEdit(row)}>Edit</button>
               <button onClick={()=>handleDelete(row.SKU)} style={{background:'#ef4444'}}>Delete</button>
             </div>
-          ) }]} data={items} loading={loading} maxHeight="600px" />
+          ) }]} data={filterBySearch(items)} loading={loading} maxHeight="600px" />
         </div>
       )}
 
       {activeTab === 'store' && (
         <div>
-          <h3>Store Inventory ({storeItems.length} items)</h3>
-          <p style={{color:'#6b7280',marginBottom:16}}>Items available for sale in the store</p>
+          <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:20,flexWrap:'wrap'}}>
+            <input
+              placeholder="Search Store inventory by SKU, Item, Category..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{flex:1,minWidth:200}}
+            />
+          </div>
+          <div style={{marginBottom:16,padding:16,background:'var(--stat-info-bg)',borderRadius:12,border:'2px solid var(--primary)'}}>
+            <h3 style={{margin:0,fontSize:18,fontWeight:700,color:'var(--stat-info-text)'}}>
+              <i className='bx bx-store' style={{marginRight:8}}></i>
+              Store Inventory ({storeItems.length} items)
+            </h3>
+            <p style={{margin:'8px 0 0 0',color:'var(--text-secondary)',fontSize:14}}>Items available for sale in the store</p>
+          </div>
           <DataTable columns={[...columns, { key: '__actions', label: 'Actions', render: (v,row) => (
             <div className="button-group">
               <button onClick={()=>openEdit(row)}>Edit</button>
               <button onClick={()=>handleDelete(row.SKU)} style={{background:'#ef4444'}}>Delete</button>
             </div>
-          ) }]} data={storeItems} loading={loading} emptyMessage="No items in store" maxHeight="600px" />
+          ) }]} data={filterBySearch(storeItems)} loading={loading} emptyMessage="No items in store" maxHeight="600px" />
         </div>
       )}
 
       {activeTab === 'warehouse' && (
         <div>
-          <h3>Warehouse Inventory ({warehouseItems.length} items)</h3>
-          <p style={{color:'#6b7280',marginBottom:16}}>Items stored in the warehouse - migrate to store when needed</p>
+          <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:20,flexWrap:'wrap'}}>
+            <input
+              placeholder="Search Warehouse inventory by SKU, Item, Category..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{flex:1,minWidth:200}}
+            />
+          </div>
+          <div style={{marginBottom:16,padding:16,background:'var(--stat-purple-bg)',borderRadius:12,border:'2px solid var(--secondary)'}}>
+            <h3 style={{margin:0,fontSize:18,fontWeight:700,color:'var(--stat-purple-text)'}}>
+              <i className='bx bx-package' style={{marginRight:8}}></i>
+              Warehouse Inventory ({warehouseItems.length} items)
+            </h3>
+            <p style={{margin:'8px 0 0 0',color:'var(--text-secondary)',fontSize:14}}>Items stored in the warehouse - migrate to store when needed</p>
+          </div>
           <DataTable columns={[...columns, { key: '__actions', label: 'Actions', render: (v,row) => (
             <div className="button-group">
               <button onClick={()=>handleMigrate(row.SKU)} style={{background:'#10b981',color:'white'}}>Migrate to Store</button>
               <button onClick={()=>openEdit(row)}>Edit</button>
               <button onClick={()=>handleDelete(row.SKU)} style={{background:'#ef4444'}}>Delete</button>
             </div>
-          ) }]} data={warehouseItems} loading={loading} emptyMessage="No items in warehouse" maxHeight="600px" />
+          ) }]} data={filterBySearch(warehouseItems)} loading={loading} emptyMessage="No items in warehouse" maxHeight="600px" />
         </div>
       )}
 
@@ -226,50 +300,62 @@ export default function InventoryView(){
           <form onSubmit={handleAdd}>
             <div className="grid-2" style={{marginBottom:16}}>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>SKU *</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>SKU *</label>
                 <input name="sku" placeholder="SKU" required style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Item Name *</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Item Name *</label>
                 <input name="itemname" placeholder="Item name" required style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Category</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Category</label>
                 <input name="category" placeholder="Category" style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Count *</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Count *</label>
                 <input name="count" placeholder="Count" type="number" defaultValue={0} style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Location *</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Location *</label>
                 <select name="location" defaultValue="Store" style={{width:'100%'}}>
                   <option>Store</option>
                   <option>Warehouse</option>
                 </select>
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Price</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Price</label>
                 <input name="price" placeholder="Price" type="number" step="0.01" style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Cost</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Cost</label>
                 <input name="cost" placeholder="Cost" type="number" step="0.01" style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Amount Paid</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Amount Paid</label>
                 <input name="amountPaid" placeholder="Amount Paid" type="number" step="0.01" style={{width:'100%'}} />
               </div>
               <div style={{gridColumn:'1 / -1'}}>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Supplier</label>
-                <input name="supplier" placeholder="Supplier" style={{width:'100%'}} />
+                  <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Supplier</label>
+                  <div style={{display:'flex',flexDirection:'column',gap:8}}>
+                    <div style={{display:'flex',gap:8,alignItems:'center'}}>
+                      <select name="supplierSelect" defaultValue={suppliers.length ? suppliers[0] : ''} onChange={(e)=>setSupplierIsNew(e.target.value === '__new__')} style={{flex:1}}>
+                        {suppliers.map(s => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                        <option value="__new__">-- Add new supplier --</option>
+                      </select>
+                    </div>
+                    {supplierIsNew && (
+                      <input name="supplierNew" placeholder="New supplier name (only if adding)" style={{width:'100%'}} autoFocus />
+                    )}
+                  </div>
               </div>
             </div>
             <div style={{display:'flex',gap:12,justifyContent:'flex-end',flexWrap:'wrap'}}>
-              <button type="button" onClick={() => setShowAddModal(false)} style={{background:'#94a3b8'}}>
+              <button type="button" onClick={() => setShowAddModal(false)} style={{background:'var(--text-muted)'}}>
                 Cancel
               </button>
-              <button type="submit" style={{background:'#10b981'}}>
+              <button type="submit" style={{background:'var(--success)'}}>
                 Add Stock
               </button>
             </div>
@@ -283,13 +369,13 @@ export default function InventoryView(){
       {migrateModal && (
         <Modal title="Migrate to Store" onClose={() => {setMigrateModal(null); setMigrateQty('')}}>
           <div style={{marginBottom:16}}>
-            <p style={{marginBottom:12}}>
+            <p style={{marginBottom:12,color:'var(--text-primary)'}}>
               <strong>Item:</strong> {migrateModal.ItemName} ({migrateModal.SKU})
             </p>
-            <p style={{marginBottom:12,color:'#6b7280'}}>
+            <p style={{marginBottom:12,color:'var(--text-secondary)'}}>
               <strong>Available in Warehouse:</strong> {migrateModal.Count} units
             </p>
-            <label style={{display:'block',marginBottom:6,fontWeight:600}}>
+            <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>
               Quantity to Migrate *
             </label>
             <input 
@@ -307,13 +393,13 @@ export default function InventoryView(){
             <button 
               type="button" 
               onClick={() => {setMigrateModal(null); setMigrateQty('')}} 
-              style={{background:'#94a3b8'}}
+              style={{background:'var(--text-muted)'}}
             >
               Cancel
             </button>
             <button 
               onClick={confirmMigrate} 
-              style={{background:'#10b981'}}
+              style={{background:'var(--success)'}}
             >
               <i className='bx bx-transfer' style={{marginRight:6}}></i>
               Migrate

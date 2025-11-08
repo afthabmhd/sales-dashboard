@@ -139,23 +139,23 @@ export default function UsersView(){
           <form onSubmit={handleCreate}>
             <div style={{display:'flex',flexDirection:'column',gap:16,marginBottom:16}}>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Full Name *</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Full Name *</label>
                 <input name="name" placeholder="Full name" required style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Username *</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Username *</label>
                 <input name="username" placeholder="Username" required style={{width:'100%'}} />
               </div>
               <div>
-                <label style={{display:'block',marginBottom:6,fontWeight:600}}>Password *</label>
+                <label style={{display:'block',marginBottom:6,fontWeight:600,color:'var(--text-primary)'}}>Password *</label>
                 <input name="password" placeholder="Password" type="password" required style={{width:'100%'}} />
               </div>
             </div>
             <div style={{display:'flex',gap:12,justifyContent:'flex-end'}}>
-              <button type="button" onClick={() => setShowAddModal(false)} style={{background:'#94a3b8'}}>
+              <button type="button" onClick={() => setShowAddModal(false)} style={{background:'var(--text-muted)'}}>
                 Cancel
               </button>
-              <button type="submit" style={{background:'#10b981'}}>
+              <button type="submit" style={{background:'var(--success)'}}>
                 Create User
               </button>
             </div>

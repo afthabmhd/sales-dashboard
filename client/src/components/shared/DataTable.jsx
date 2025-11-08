@@ -21,18 +21,18 @@ export default function DataTable({ columns = [], data = [], loading = false, em
   return (
     <div className="card" style={containerStyle}>
       <table style={{width:'100%',borderCollapse:'collapse'}}>
-        <thead style={{background:'#f3f4f6',position:'sticky',top:0,zIndex:1}}>
+        <thead>
           <tr>
             {columns.map(col => (
-              <th key={col.key} style={{textAlign:'left',padding:'8px',borderBottom:'1px solid #e5e7eb'}}>{col.label}</th>
+              <th key={col.key}>{col.label}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {safeData.map((row, idx) => (
-            <tr key={idx} style={{borderBottom:'1px solid #f3f4f6'}}>
+            <tr key={idx}>
               {columns.map(col => (
-                <td key={col.key} style={{padding:'8px'}}>{col.render ? col.render(row[col.key], row) : row[col.key]}</td>
+                <td key={col.key}>{col.render ? col.render(row[col.key], row) : row[col.key]}</td>
               ))}
             </tr>
           ))}

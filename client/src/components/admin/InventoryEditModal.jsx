@@ -37,48 +37,48 @@ export default function InventoryEditModal({ initial, onClose, onSaved }){
       <form onSubmit={save}>
         <div className="grid-2" style={{marginBottom:'20px'}}>
           <div>
-            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14}}>
+            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14, color:'var(--text-primary)'}}>
               Item Name
             </label>
             <input 
               value={form.ItemName} 
               onChange={e=>change('ItemName', e.target.value)}
-              style={{width:'100%', padding:'8px 12px', fontSize:14, borderRadius:6, border:'1px solid #d1d5db'}}
+              style={{width:'100%'}}
               required
             />
           </div>
           <div>
-            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14}}>
+            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14, color:'var(--text-primary)'}}>
               Category
             </label>
             <input 
               value={form.Category} 
               onChange={e=>change('Category', e.target.value)}
-              style={{width:'100%', padding:'8px 12px', fontSize:14, borderRadius:6, border:'1px solid #d1d5db'}}
+              style={{width:'100%'}}
               required
             />
           </div>
           <div>
-            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14}}>
+            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14, color:'var(--text-primary)'}}>
               Count
             </label>
             <input 
               type="number" 
               value={form.Count} 
               onChange={e=>change('Count', e.target.value)}
-              style={{width:'100%', padding:'8px 12px', fontSize:14, borderRadius:6, border:'1px solid #d1d5db'}}
+              style={{width:'100%'}}
               required
               min="0"
             />
           </div>
           <div>
-            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14}}>
+            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14, color:'var(--text-primary)'}}>
               Location
             </label>
             <select 
               value={form.Location} 
               onChange={e=>change('Location', e.target.value)}
-              style={{width:'100%', padding:'8px 12px', fontSize:14, borderRadius:6, border:'1px solid #d1d5db', background:'#fff'}}
+              style={{width:'100%'}}
               required
             >
               <option>Store</option>
@@ -86,7 +86,7 @@ export default function InventoryEditModal({ initial, onClose, onSaved }){
             </select>
           </div>
           <div>
-            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14}}>
+            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14, color:'var(--text-primary)'}}>
               Price ($)
             </label>
             <input 
@@ -94,19 +94,19 @@ export default function InventoryEditModal({ initial, onClose, onSaved }){
               step="0.01" 
               value={form.Price} 
               onChange={e=>change('Price', e.target.value)}
-              style={{width:'100%', padding:'8px 12px', fontSize:14, borderRadius:6, border:'1px solid #d1d5db'}}
+              style={{width:'100%'}}
               required
               min="0"
             />
           </div>
           <div>
-            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14}}>
+            <label style={{display:'block', marginBottom:'6px', fontWeight:500, fontSize:14, color:'var(--text-primary)'}}>
               Supplier
             </label>
             <input 
               value={form.SupplierName} 
               onChange={e=>change('SupplierName', e.target.value)}
-              style={{width:'100%', padding:'8px 12px', fontSize:14, borderRadius:6, border:'1px solid #d1d5db'}}
+              style={{width:'100%'}}
               required
             />
           </div>
@@ -117,7 +117,8 @@ export default function InventoryEditModal({ initial, onClose, onSaved }){
             onClick={onClose}
             style={{
               padding:'10px 20px',
-              background:'#f3f4f6',
+              background:'var(--hover-bg)',
+              color:'var(--text-primary)',
               border:'none',
               borderRadius:6,
               cursor:'pointer',
@@ -132,7 +133,7 @@ export default function InventoryEditModal({ initial, onClose, onSaved }){
             disabled={loading}
             style={{
               padding:'10px 20px',
-              background: loading ? '#9ca3af' : '#2563eb',
+              background: loading ? 'var(--text-muted)' : 'var(--primary)',
               color:'#fff',
               border:'none',
               borderRadius:6,

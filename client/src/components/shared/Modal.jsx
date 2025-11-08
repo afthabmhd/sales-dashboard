@@ -13,7 +13,7 @@ export default function Modal({ title = '', children, onClose }){
       backdropFilter:'blur(4px)'
     }}>
       <div style={{
-        background:'#fff',
+        background:'var(--card-bg)',
         borderRadius:12,
         width:'90%',
         maxWidth:600,
@@ -24,25 +24,26 @@ export default function Modal({ title = '', children, onClose }){
         <div style={{
           position:'sticky',
           top:0,
-          background:'#fff',
-          borderBottom:'1px solid #e5e7eb',
+          background:'var(--card-bg)',
+          borderBottom:'1px solid var(--border)',
           padding:'16px 24px',
           display:'flex',
           justifyContent:'space-between',
           alignItems:'center',
           zIndex:1
         }}>
-          <h3 style={{margin:0, fontSize:18, fontWeight:600}}>{title}</h3>
+          <h3 style={{margin:0, fontSize:18, fontWeight:600, color:'var(--text-primary)'}}>{title}</h3>
           <button 
             onClick={onClose}
             style={{
-              background:'#f3f4f6',
+              background:'var(--hover-bg)',
               border:'none',
               borderRadius:6,
               padding:'8px 16px',
               cursor:'pointer',
               fontSize:14,
-              fontWeight:500
+              fontWeight:500,
+              color:'var(--text-primary)'
             }}
           >
             Close

@@ -53,21 +53,21 @@ export default function Login(){
     <div className="login-container">
       <div className="login-card">
         <div style={{textAlign:'center',marginBottom:40}}>
-          <i className='bx bx-store' style={{fontSize:64,color:'#2563eb',marginBottom:16}}></i>
+          <i className='bx bx-store' style={{fontSize:64,color:'var(--primary)',marginBottom:16}}></i>
           <h1 style={{
             margin:0,
             fontSize:32,
-            color:'#1e293b',
+            color:'var(--text-primary)',
             fontWeight:'700'
           }}>
             {companyName}
           </h1>
-          <p style={{color:'#64748b',margin:'8px 0 0 0',fontSize:15}}>Sign in to your account</p>
+          <p style={{color:'var(--text-secondary)',margin:'8px 0 0 0',fontSize:15}}>Sign in to your account</p>
         </div>
 
         <form onSubmit={submit}>
           <div style={{marginBottom:20}}>
-            <label style={{display:'block',marginBottom:8,fontWeight:600,color:'#1e293b',fontSize:14}}>
+            <label style={{display:'block',marginBottom:8,fontWeight:600,color:'var(--text-primary)',fontSize:14}}>
               Username
             </label>
             <input 
@@ -80,7 +80,7 @@ export default function Login(){
           </div>
 
           <div style={{marginBottom:28}}>
-            <label style={{display:'block',marginBottom:8,fontWeight:600,color:'#1e293b',fontSize:14}}>
+            <label style={{display:'block',marginBottom:8,fontWeight:600,color:'var(--text-primary)',fontSize:14}}>
               Password
             </label>
             <input 
@@ -101,7 +101,7 @@ export default function Login(){
               padding:'12px',
               fontSize:15,
               fontWeight:600,
-              background:loading ? '#94a3b8' : '#2563eb',
+              background:loading ? '#94a3b8' : 'var(--primary)',
               cursor: loading ? 'not-allowed' : 'pointer',
               display:'flex',
               alignItems:'center',
