@@ -6,9 +6,12 @@ retailer as part of ongoing freelance work.
 
 ## Screenshots
 
-| Login | Sales Analytics | Inventory | Finances |
-|---|---|---|---|
-| ![Login page](./scr1.png) | ![Sales analytics dashboard](./scr2.png) | ![Inventory page](./scr3.png) | ![Finances page](./scr4.png) |
+| Admin Dashboard | Finances |
+|---|---|
+| ![Admin dashboard](./scr1.png) | ![Finances section](./scr2.png) |
+| Inventory | Sales (POS) |
+|---|---|
+| ![Inventory section](./scr3.png) | ![Sales employee POS](./scr4.png) |
 
 ## What it does
 
